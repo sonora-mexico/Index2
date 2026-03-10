@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Caja Misteriosa · @MexiSonora</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;color:#f0eee8;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:40px}
+a{color:#f5c842;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:580px;margin:0 auto;padding:0 16px}
+.topbar{background:rgba(245,200,66,.07);border-bottom:1px solid rgba(245,200,66,.2);padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:13px;font-weight:700;color:#f5c842;font-family:monospace}
+.live{font-size:11px;color:#888;display:flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:#00ff88;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.header{text-align:center;padding:20px 0 14px}
+.title{font-size:clamp(48px,11vw,88px);font-weight:900;letter-spacing:3px;line-height:.9;background:linear-gradient(135deg,#f5c842,#e8a020,#ff4f1f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-size:12px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+.creator{font-size:12px;color:#f5c842;margin-top:4px}
+.card{background:#1a1a26;border:1px solid #2a2a40;border-radius:18px;padding:20px;margin-bottom:14px}
+.card-title{font-size:19px;font-weight:800;color:#f5c842;margin-bottom:6px}
+.card-sub{font-size:13px;color:#888;margin-bottom:16px;line-height:1.6}
+label{font-size:11px;color:#888;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:5px}
+input{width:100%;background:#0f0f1a;border:1px solid #2a2a40;color:#f0eee8;font-family:inherit;font-size:15px;padding:12px 14px;border-radius:12px;outline:none;margin-bottom:10px}
+input:focus{border-color:#f5c842}
+.country-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:260px;overflow-y:auto;margin-bottom:12px}
+.cbtn{background:#0f0f1a;border:1px solid #2a2a40;color:#f0eee8;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px;text-align:left;width:100%;font-family:inherit;transition:all .15s}
+.cbtn:hover{border-color:#f5c842;color:#f5c842}
+.cbtn.sel{background:rgba(245,200,66,.08);border-color:#f5c842;color:#f5c842}
+.sel-badge{background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);border-radius:10px;padding:8px 14px;font-size:13px;color:#f5c842;margin-bottom:12px;display:none}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;font-size:17px;font-weight:800;letter-spacing:2px;margin-bottom:8px;font-family:inherit;transition:opacity .2s}
+.btn-gold{background:linear-gradient(135deg,#f5c842,#e8a020);color:#111}
+.btn-ghost{background:transparent;color:#888;border:1px solid #2a2a40;font-size:14px;letter-spacing:.5px;font-weight:600}
+.btn-x{background:#111;color:#fff;border:1px solid #444;font-size:14px;letter-spacing:.5px;font-weight:600}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:4px;background:#0f0f1a;border-radius:12px;padding:4px;margin-bottom:14px}
+.tab{flex:1;padding:8px 4px;border:none;background:transparent;color:#888;font-size:12px;font-weight:600;border-radius:9px;cursor:pointer;font-family:inherit;transition:all .15s}
+.tab.on{background:#1a1a26;color:#f5c842;border:1px solid #2a2a40}
+.lb-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;margin-bottom:5px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04)}
+.stamp{display:inline-flex;align-items:center;gap:5px;background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);padding:3px 10px;border-radius:20px;font-size:11px;color:#f5c842;font-family:monospace}
+.follow-bar{background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.15);border-radius:12px;padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.progress-track{height:4px;background:#2a2a40;border-radius:2px;margin-bottom:20px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ff4f1f,#f5c842);border-radius:2px;transition:width .5s}
+.tries-row{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.try-dot{width:16px;height:16px;border-radius:50%;border:2px solid #2a2a40;background:transparent;transition:all .3s}
+.try-dot.used{background:#ff4f1f;border-color:#ff4f1f}
+.try-dot.active{background:#f5c842;border-color:#f5c842;box-shadow:0 0 10px rgba(245,200,66,.5)}
+.box-wrap{text-align:center;margin:8px 0 20px}
+.box-label{font-size:12px;letter-spacing:3px;color:#f5c842;margin-bottom:8px;text-transform:uppercase}
+.box{width:180px;height:180px;margin:0 auto 16px;background:linear-gradient(145deg,#2a1f0a,#1a1206);border:3px solid #e8a020;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:72px;cursor:pointer;box-shadow:0 0 28px rgba(245,200,66,.14);user-select:none;transition:transform .15s}
+.box:hover{transform:scale(1.04)}
+.box.shake{animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.hand{font-size:50px;animation:bob 1.3s ease-in-out infinite;display:inline-block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.reveal{background:linear-gradient(145deg,#1a1226,#12091a);border:2px solid #b06cff;border-radius:18px;padding:26px;text-align:center;box-shadow:0 0 40px rgba(176,108,255,.18);margin-bottom:14px}
+.fail-reveal{background:linear-gradient(145deg,#1a0a0a,#120606);border:2px solid rgba(255,79,31,.4);border-radius:18px;padding:26px;text-align:center;margin-bottom:14px}
+.mineral-sym{font-size:60px;font-weight:900;background:linear-gradient(135deg,#b06cff,#7df9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.mineral-ico{font-size:68px;animation:spin 9s linear infinite;display:inline-block}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.prem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.prem-card{background:#1a1a26;border:1px solid #2a2a40;border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;transition:border-color .15s}
+.prem-card:hover{border-color:#7df9ff}
+.prem-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#b06cff,#7df9ff);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 7px;border:2px solid #b06cff}
+.share-box{background:#0f0f1a;border:1px solid #2a2a40;border-radius:12px;padding:14px;margin-bottom:12px;font-size:12px;color:#888;line-height:1.8;font-family:monospace;white-space:pre-wrap;word-break:break-word}
+.divider{height:1px;background:#2a2a40;margin:14px 0}
+.footer{text-align:center;font-size:11px;color:#444;padding-top:10px;border-top:1px solid #2a2a40;margin-top:4px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);transition:transform .3s;background:#1a1a26;border:1px solid #2a2a40;border-radius:12px;padding:12px 22px;font-size:13px;z-index:9999;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:998;overflow:hidden}
+.conf{position:absolute;top:-10px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(540deg);opacity:0}}
+.screen{display:none}.screen.on{display:block}
+.fade-in{animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.bar-fill{height:4px;background:linear-gradient(90deg,#b06cff,#7df9ff);border-radius:2px}
+@media(max-width:440px){.country-grid{grid-template-columns:1fr}.btn-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="confetti-wrap" id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<div class="topbar">
+  <div class="brand">🦂 <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a> · La Caja Misteriosa</div>
+  <div class="live"><div class="dot"></div><span id="online-count">1 jugador</span></div>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <div class="title">LA CAJA<br>MISTERIOSA</div>
+    <div class="sub">🪨 Minerales del Mundo · ¿Qué encontrarás?</div>
+    <div class="creator">Creado por <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a></div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="screen on fade-in" id="s-reg">
+    <div class="card">
+      <div class="card-title">✦ Únete al juego</div>
+      <div class="card-sub">Ingresa tu @ de X y elige tu país. ¡Descubre qué mineral esconde la caja de tu región!</div>
+      <label>Tu usuario de X (Twitter)</label>
+      <input id="inp-user" placeholder="@usuario" maxlength="30">
+      <label>Busca tu país</label>
+      <input id="inp-search" placeholder="Ej: México, Chile, Sonora, España...">
+      <div class="country-grid" id="country-grid">
+<button class="cbtn" data-code="MX"><span style="font-size:18px">🇲🇽</span><span>México</span></button>
+<button class="cbtn" data-code="SON"><span style="font-size:18px">🦂</span><span>Sonora, MX</span></button>
+<button class="cbtn" data-code="US"><span style="font-size:18px">🇺🇸</span><span>EE.UU.</span></button>
+<button class="cbtn" data-code="CA"><span style="font-size:18px">🇨🇦</span><span>Canadá</span></button>
+<button class="cbtn" data-code="BR"><span style="font-size:18px">🇧🇷</span><span>Brasil</span></button>
+<button class="cbtn" data-code="AR"><span style="font-size:18px">🇦🇷</span><span>Argentina</span></button>
+<button class="cbtn" data-code="CL"><span style="font-size:18px">🇨🇱</span><span>Chile</span></button>
+<button class="cbtn" data-code="PE"><span style="font-size:18px">🇵🇪</span><span>Perú</span></button>
+<button class="cbtn" data-code="CO"><span style="font-size:18px">🇨🇴</span><span>Colombia</span></button>
+<button class="cbtn" data-code="BO"><span style="font-size:18px">🇧🇴</span><span>Bolivia</span></button>
+<button class="cbtn" data-code="GT"><span style="font-size:18px">🇬🇹</span><span>Guatemala</span></button>
+<button class="cbtn" data-code="CR"><span style="font-size:18px">🇨🇷</span><span>Costa Rica</span></button>
+<button class="cbtn" data-code="VE"><span style="font-size:18px">🇻🇪</span><span>Venezuela</span></button>
+<button class="cbtn" data-code="EC"><span style="font-size:18px">🇪🇨</span><span>Ecuador</span></button>
+<button class="cbtn" data-code="CN"><span style="font-size:18px">🇨🇳</span><span>China</span></button>
+<button class="cbtn" data-code="AU"><span style="font-size:18px">🇦🇺</span><span>Australia</span></button>
+<button class="cbtn" data-code="RU"><span style="font-size:18px">🇷🇺</span><span>Rusia</span></button>
+<button class="cbtn" data-code="ZA"><span style="font-size:18px">🇿🇦</span><span>Sudáfrica</span></button>
+<button class="cbtn" data-code="CD"><span style="font-size:18px">🇨🇩</span><span>R.D. Congo</span></button>
+<button class="cbtn" data-code="ES"><span style="font-size:18px">🇪🇸</span><span>España</span></button>
+<button class="cbtn" data-code="DE"><span style="font-size:18px">🇩🇪</span><span>Alemania</span></button>
+<button class="cbtn" data-code="IN"><span style="font-size:18px">🇮🇳</span><span>India</span></button>
+<button class="cbtn" data-code="ID"><span style="font-size:18px">🇮🇩</span><span>Indonesia</span></button>
+<button class="cbtn" data-code="PY"><span style="font-size:18px">🇵🇾</span><span>Paraguay</span></button>
+<button class="cbtn" data-code="UY"><span style="font-size:18px">🇺🇾</span><span>Uruguay</span></button>
+</div>
+      <div class="sel-badge" id="sel-badge"></div>
+      <button class="btn btn-gold" id="btn-start" disabled>METER LA MANO 🖐️</button>
+      <div class="footer">Juego de <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a> · Comparte y haz crecer la comunidad</div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-tab="lb">🏆 Jugadores</button>
+        <button class="tab" data-tab="stats">📊 Stats</button>
+        <button class="tab" data-tab="map">🌍 Países</button>
+      </div>
+      <div id="tab-lb"></div>
+      <div id="tab-stats" style="display:none"></div>
+      <div id="tab-map" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen fade-in" id="s-game">
+    <div class="card">
+      <div class="follow-bar">
+        <div><div style="font-size:28px;font-weight:900;color:#f5c842;line-height:1" id="g-count">0</div><div style="font-size:12px;color:#888">participantes totales</div></div>
+        <span class="stamp">@MexiSonora</span>
+      </div>
+      <div style="font-size:19px;font-weight:800;color:#f5c842;margin-bottom:4px" id="g-title"></div>
+      <div style="font-size:13px;color:#888;margin-bottom:16px;line-height:1.6" id="g-sub"></div>
+      <div class="progress-track"><div class="progress-fill" id="g-prog" style="width:100%"></div></div>
+      <div class="tries-row" id="g-tries"></div>
+      <div class="box-wrap">
+        <div class="box-label">CAJA MISTERIOSA</div>
+        <div class="box" id="g-box"><span id="g-emoji">🎁</span></div>
+        <div id="g-msg"><div class="hand">🖐️</div><div style="font-size:12px;color:#444;margin-top:4px">Toca la caja para meter la mano</div></div>
+      </div>
+      <div class="footer">Juego de <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a></div>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div class="screen fade-in" id="s-win">
+    <div class="reveal">
+      <div style="margin-bottom:14px"><span class="stamp">✨ ¡Lo encontraste! · @MexiSonora</span></div>
+      <div class="mineral-ico" id="w-icon">🥇</div>
+      <div class="mineral-sym" id="w-sym">Au</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px" id="w-name">Oro</div>
+      <div style="font-size:12px;color:#888;line-height:1.6;margin-bottom:14px" id="w-desc"></div>
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(176,108,255,.1);border:1px solid rgba(176,108,255,.3);padding:5px 14px;border-radius:20px;font-size:12px;color:#b06cff" id="w-country"></div>
+      <div class="divider"></div>
+      <div style="font-size:13px;color:#888">Encontraste el mineral en el intento <span style="color:#f5c842;font-weight:700" id="w-try">1</span> de 3 🎉</div>
+      <div style="font-size:12px;color:#444;margin-top:4px">Sigue a <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a> para más juegos</div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="text-align:center;font-weight:800;font-size:16px;color:#f5c842;margin-bottom:4px">⭐ Usuarios Premium · @MexiSonora</div>
+      <div style="text-align:center;font-size:12px;color:#444;margin-bottom:12px">Toca para ver su perfil en X</div>
+      <div class="prem-grid" id="w-prem"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;color:#f5c842;margin-bottom:8px">𝕏 Comparte tu resultado</div>
+      <div class="share-box" id="w-share"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-copy-win">📋 Copiar texto</button>
+        <button class="btn btn-x" id="btn-share-win">𝕏 Publicar en X</button>
+      </div>
+      <button class="btn btn-gold" id="btn-again-win">🔄 Jugar de nuevo</button>
+    </div>
+    <div class="footer" style="border-top:1px solid #2a2a40;padding-top:14px">Creado por <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a> · Todos los derechos reservados</div>
+  </div>
+
+  <!-- FAIL -->
+  <div class="screen fade-in" id="s-fail">
+    <div class="fail-reveal">
+      <div style="margin-bottom:12px"><span class="stamp">@MexiSonora · La Caja Misteriosa</span></div>
+      <div style="font-size:58px;margin-bottom:8px">😵</div>
+      <div style="font-size:36px;font-weight:900;color:#ff4f1f;letter-spacing:2px;margin-bottom:10px">¡SIN SUERTE!</div>
+      <div style="font-size:13px;color:#888;margin-bottom:16px;line-height:1.6">No encontraste el mineral en 3 intentos. Era:</div>
+      <div style="background:rgba(255,79,31,.05);border:1px solid rgba(255,79,31,.2);border-radius:14px;padding:18px;margin-bottom:16px">
+        <div style="font-size:48px;margin-bottom:6px" id="f-icon">🪨</div>
+        <div class="mineral-sym" id="f-sym">Fe</div>
+        <div style="font-size:17px;font-weight:700;margin-top:4px" id="f-name">Hierro</div>
+        <div style="font-size:12px;color:#888;margin-top:6px" id="f-desc"></div>
+      </div>
+      <div style="font-weight:800;font-size:15px;color:#f5c842;margin-bottom:12px">⭐ Usuarios Premium · @MexiSonora</div>
+      <div class="prem-grid" id="f-prem"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;color:#f5c842;margin-bottom:8px">𝕏 Comparte tu resultado</div>
+      <div class="share-box" id="f-share"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-copy-fail">📋 Copiar texto</button>
+        <button class="btn btn-x" id="btn-share-fail">𝕏 Publicar en X</button>
+      </div>
+      <button class="btn btn-gold" id="btn-again-fail">🔄 Intentar de nuevo</button>
+    </div>
+    <div class="footer" style="border-top:1px solid #2a2a40;padding-top:14px">Creado por <a href="https://x.com/MexiSonora" target="_blank">@MexiSonora</a></div>
+  </div>
+</div>
+
+<script>
+var MINERALS={Au:{s:"Au",n:"Oro",i:"🥇",c:"#f5c842",d:"Metal precioso, símbolo de riqueza. Alta conductividad eléctrica y resistencia a la corrosión."},Ag:{s:"Ag",n:"Plata",i:"🪙",c:"#c0c0c0",d:"Metal brillante en joyería, fotografía y electrónica de precisión."},Cu:{s:"Cu",n:"Cobre",i:"🔌",c:"#b87333",d:"Excelente conductor eléctrico. Fundamental en cables, tuberías y tecnología verde."},Fe:{s:"Fe",n:"Hierro",i:"⚙️",c:"#888",d:"El metal más usado. Base del acero y pilar de la civilización moderna."},Li:{s:"Li",n:"Litio",i:"⚡",c:"#cc2200",d:"Combustible de la revolución eléctrica. Baterías del futuro."},Zn:{s:"Zn",n:"Zinc",i:"🔩",c:"#b8c4c2",d:"Protege el acero de la oxidación. Esencial en baterías y suplementos."},Pb:{s:"Pb",n:"Plomo",i:"🏋️",c:"#708090",d:"Metal denso. Baterías de autos y protección radiológica."},Ni:{s:"Ni",n:"Níquel",i:"🪙",c:"#727472",d:"Clave en aceros inoxidables y baterías de alta capacidad."},Co:{s:"Co",n:"Cobalto",i:"🔋",c:"#0047ab",d:"Esencial en baterías de litio para vehículos eléctricos."},Mo:{s:"Mo",n:"Molibdeno",i:"⚒️",c:"#5c5c8a",d:"Eleva la resistencia del acero a temperaturas extremas."},Sn:{s:"Sn",n:"Estaño",i:"🫙",c:"#d4d7d9",d:"Protege latas desde el siglo XIX. Componente del bronce."},Mn:{s:"Mn",n:"Manganeso",i:"🦾",c:"#964b00",d:"Endurece el acero. Crítico en baterías de nueva generación."},Ti:{s:"Ti",n:"Titanio",i:"🚀",c:"#878681",d:"Ultraligero y biocompatible. Clave en aeronáutica."},W:{s:"W",n:"Wolframio",i:"💡",c:"#595959",d:"Mayor punto de fusión de todos los metales."},Nd:{s:"Nd",n:"Neodimio",i:"🧲",c:"#1e90ff",d:"Imanes más potentes del mundo. Motor de cada auto eléctrico."},Pt:{s:"Pt",n:"Platino",i:"💍",c:"#e5e4e2",d:"Metal rarísimo. Catalizadores y joyería de lujo."},Al:{s:"Al",n:"Aluminio",i:"✈️",c:"#a8a9ad",d:"Metal ligero. El más abundante en la corteza terrestre."},S:{s:"S",n:"Azufre",i:"🌋",c:"#dddd00",d:"Mineral volcánico. Base del ácido sulfúrico industrial."},C:{s:"C",n:"Diamante",i:"💎",c:"#333",d:"El mineral más duro. En grafito conduce electricidad."}};
+var COUNTRIES=[{c:"MX",n:"México",f:"🇲🇽",m:["Ag","Au","Cu","Zn","Pb","Fe","S","Mo"]},{c:"SON",n:"Sonora, MX",f:"🦂",m:["Cu","Au","Ag","Mo","Zn","Pb","S","Fe"]},{c:"US",n:"EE.UU.",f:"🇺🇸",m:["Au","Cu","Mo","Li","W","Co","Nd","Al"]},{c:"CA",n:"Canadá",f:"🇨🇦",m:["Au","Ni","Cu","Zn","Co","Fe","Al","Pt"]},{c:"BR",n:"Brasil",f:"🇧🇷",m:["Fe","Mn","Al","Au","Ni","Co","Sn","Ti"]},{c:"AR",n:"Argentina",f:"🇦🇷",m:["Li","Au","Cu","Ag","S","Zn","Fe","Mn"]},{c:"CL",n:"Chile",f:"🇨🇱",m:["Cu","Li","Ag","Au","Fe","Mn","Mo","Zn"]},{c:"PE",n:"Perú",f:"🇵🇪",m:["Cu","Au","Ag","Pb","Zn","Fe","Sn","Mo"]},{c:"CO",n:"Colombia",f:"🇨🇴",m:["Au","Ag","Pt","Co","Ni","Cu","Fe","Al"]},{c:"BO",n:"Bolivia",f:"🇧🇴",m:["Li","Ag","Sn","Zn","Pb","Au","W","Fe"]},{c:"GT",n:"Guatemala",f:"🇬🇹",m:["Ni","Au","Ag","Cu","Fe","Zn","Pb","Al"]},{c:"CR",n:"Costa Rica",f:"🇨🇷",m:["Au","Ag","Cu","Fe","Mn","Al","Zn","Ni"]},{c:"VE",n:"Venezuela",f:"🇻🇪",m:["Fe","Au","Al","Mn","Ni","Cu","Zn","Co"]},{c:"EC",n:"Ecuador",f:"🇪🇨",m:["Au","Ag","Cu","Fe","Zn","Pb","Mn","Al"]},{c:"CN",n:"China",f:"🇨🇳",m:["Nd","Co","Li","W","Mo","Fe","Mn","Al"]},{c:"AU",n:"Australia",f:"🇦🇺",m:["Fe","Au","Li","Ni","Cu","Al","Mn","Co"]},{c:"RU",n:"Rusia",f:"🇷🇺",m:["Ni","Pt","Fe","Al","Co","Ti","W","Mn"]},{c:"ZA",n:"Sudáfrica",f:"🇿🇦",m:["Au","Pt","Mn","Fe","Co","Ti","Al","Cu"]},{c:"CD",n:"R.D. Congo",f:"🇨🇩",m:["Co","Cu","Au","Mn","Zn","Sn","Fe","Al"]},{c:"ES",n:"España",f:"🇪🇸",m:["Cu","Pb","Zn","Fe","Ag","Au","Mn","W"]},{c:"DE",n:"Alemania",f:"🇩🇪",m:["Cu","Fe","Zn","Ni","Al","Mn","S","Ti"]},{c:"IN",n:"India",f:"🇮🇳",m:["Fe","Al","Mn","Cu","Au","Ti","Zn","Co"]},{c:"ID",n:"Indonesia",f:"🇮🇩",m:["Ni","Cu","Au","Co","Sn","Ag","Fe","Al"]},{c:"PY",n:"Paraguay",f:"🇵🇾",m:["Fe","Mn","Al","Cu","Au","Ag","Zn","Ni"]},{c:"UY",n:"Uruguay",f:"🇺🇾",m:["Fe","Mn","Au","Ag","Cu","Al","Zn","Li"]}];
+var PREMIUM=[{u:"MexiSonora",e:"🦂",b:"Creador"},{u:"MineralHunter",e:"⛏️",b:"Geólogo Pro"},{u:"CrystalKing",e:"💎",b:"Coleccionista"},{u:"AuReina",e:"👑",b:"Buscadora de Oro"},{u:"MetalMaestro",e:"🔩",b:"Metalúrgico"},{u:"GemExplorer",e:"🔭",b:"Explorador"},{u:"LitioFuture",e:"⚡",b:"Energia Verde"},{u:"SonoraGold",e:"🥇",b:"Sonorense Gold"}];
+
+var players=[],selCountry=null,mineral=null,tries=0,locked=false,featured=[],shareWon=false;
+var _mem=[];
+function load(){return _mem.slice();}
+function save(){_mem=players.slice();}
+
+window.onload=function(){
+
+function goX(h){
+  var url="https://x.com/"+h.replace(/^@/,"");
+  var a=document.createElement("a");
+  a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function showToast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2500);}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on");});
+  document.getElementById(id).classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderCountries(q){
+  var grid=document.getElementById("country-grid");
+  var list=q?COUNTRIES.filter(function(c){return c.n.toLowerCase().indexOf(q.toLowerCase())>=0||c.c.toLowerCase().indexOf(q.toLowerCase())>=0;}):COUNTRIES;
+  // rebuild buttons
+  grid.innerHTML="";
+  if(!list.length){grid.innerHTML='<div style="color:#444;font-size:13px;padding:8px;grid-column:span 2">Sin resultados</div>';return;}
+  list.forEach(function(c){
+    var btn=document.createElement("button");
+    btn.className="cbtn"+(selCountry&&selCountry.c===c.c?" sel":"");
+    btn.setAttribute("data-code",c.c);
+    btn.innerHTML='<span style="font-size:18px">'+c.f+'</span><span>'+c.n+'</span>';
+    grid.appendChild(btn);
+  });
+  attachCountryClicks();
+}
+
+function attachCountryClicks(){
+  var btns=document.getElementById("country-grid").querySelectorAll(".cbtn");
+  btns.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var code=btn.getAttribute("data-code");
+      selCountry=COUNTRIES.find(function(c){return c.c===code;});
+      if(!selCountry)return;
+      renderCountries(document.getElementById("inp-search").value);
+      var badge=document.getElementById("sel-badge");
+      badge.style.display="block";
+      badge.textContent="✓ País: "+selCountry.f+" "+selCountry.n;
+      validateForm();
+    });
+  });
+}
+
+function validateForm(){
+  var u=document.getElementById("inp-user").value.trim();
+  var ok=u.length>=2&&!!selCountry;
+  document.getElementById("btn-start").disabled=!ok;
+  document.getElementById("btn-start").style.opacity=ok?"1":"0.35";
+}
+
+document.getElementById("inp-search").addEventListener("input",function(){renderCountries(this.value);});
+document.getElementById("inp-user").addEventListener("input",validateForm);
+
+function renderLB(){
+  var el=document.getElementById("tab-lb");
+  el.innerHTML="";
+  if(!players.length){el.innerHTML='<div style="text-align:center;padding:20px;color:#444;font-size:13px">¡Sé el primero en jugar!</div>';return;}
+  var hdr=document.createElement("div");
+  hdr.style.cssText="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px";
+  hdr.innerHTML='<span style="font-size:14px;font-weight:700;color:#f5c842">Historial de participantes</span><span class="stamp">@MexiSonora</span>';
+  el.appendChild(hdr);
+  players.slice(0,15).forEach(function(p,i){
+    var m=MINERALS[p.mineral]||{i:"🪨",n:p.mineral};
+    var c=COUNTRIES.find(function(x){return x.c===p.country})||{f:"🌍"};
+    var rc=["#f5c842","#aaa","#cd7f32","#444"][Math.min(i,3)];
+    var row=document.createElement("div");
+    row.className="lb-row";
+    var uspan=document.createElement("div");
+    uspan.style.cssText="flex:1;font-size:12px;font-family:monospace;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(125,249,255,.3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    uspan.textContent=p.u;
+    uspan.addEventListener("click",function(){goX(p.u);});
+    var num=document.createElement("div");
+    num.style.cssText="font-size:15px;font-weight:900;color:"+rc+";width:22px;text-align:center;flex-shrink:0";
+    num.textContent=i+1;
+    var flag=document.createElement("span");
+    flag.style.cssText="font-size:15px;flex-shrink:0";
+    flag.textContent=c.f;
+    var min=document.createElement("div");
+    min.style.cssText="font-size:11px;color:#888;flex-shrink:0";
+    min.textContent=m.i+" "+m.n;
+    var badge=document.createElement("span");
+    badge.style.cssText="font-size:10px;padding:2px 7px;border-radius:20px;flex-shrink:0;background:"+(p.won?"rgba(0,255,136,.1)":"rgba(255,79,31,.1)")+";color:"+(p.won?"#00ff88":"#ff4f1f")+";border:1px solid "+(p.won?"rgba(0,255,136,.2)":"rgba(255,79,31,.2)");
+    badge.textContent=p.won?"✓":"✗";
+    row.appendChild(num);row.appendChild(flag);row.appendChild(uspan);row.appendChild(min);row.appendChild(badge);
+    el.appendChild(row);
+  });
+}
+
+function renderStats(){
+  var el=document.getElementById("tab-stats");
+  var wins=players.filter(function(p){return p.won;}).length;
+  var wr=players.length?Math.round(wins/players.length*100):0;
+  var mf={};players.forEach(function(p){mf[p.mineral]=(mf[p.mineral]||0)+1;});
+  var topM=Object.entries(mf).sort(function(a,b){return b[1]-a[1];}).slice(0,6);
+  var max=topM.length?topM[0][1]:1;
+  var bars=topM.map(function(e){var m=MINERALS[e[0]]||{i:"🪨",n:e[0]};var pct=Math.round(e[1]/max*100);return'<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>'+m.i+" "+m.n+'</span><span style="color:#888;font-family:monospace">'+e[1]+'x</span></div><div style="height:4px;background:#2a2a40;border-radius:2px;overflow:hidden"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';}).join("");
+  el.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px"><div style="background:#0f0f1a;border:1px solid #2a2a40;border-radius:12px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:900;color:#f5c842;line-height:1">'+players.length+'</div><div style="font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Jugadores</div></div><div style="background:#0f0f1a;border:1px solid #2a2a40;border-radius:12px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:900;color:#f5c842;line-height:1">'+wins+'</div><div style="font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Ganaron</div></div><div style="background:#0f0f1a;border:1px solid #2a2a40;border-radius:12px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:900;color:#f5c842;line-height:1">'+wr+'%</div><div style="font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Tasa</div></div></div>'+(topM.length?'<div style="font-size:11px;color:#444;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Top minerales encontrados</div>'+bars:'<div style="text-align:center;color:#444;font-size:13px">Sin datos aún</div>');
+}
+
+function renderMap(){
+  var el=document.getElementById("tab-map");
+  var cf={};players.forEach(function(p){if(!cf[p.country])cf[p.country]={t:0,w:0};cf[p.country].t++;if(p.won)cf[p.country].w++;});
+  var sorted=Object.entries(cf).sort(function(a,b){return b[1].t-a[1].t;});
+  if(!sorted.length){el.innerHTML='<div style="text-align:center;padding:16px;color:#444;font-size:13px">Sin datos aún</div>';return;}
+  el.innerHTML=sorted.map(function(e){var c=COUNTRIES.find(function(x){return x.c===e[0];})||{f:"🌍",n:e[0]};var rate=Math.round(e[1].w/e[1].t*100);return'<div class="lb-row"><span style="font-size:18px">'+c.f+'</span><div style="flex:1;font-size:12px">'+c.n+'</div><div style="font-size:11px;color:#888;font-family:monospace">'+e[1].t+' partidas · '+rate+'% win</div></div>';}).join("");
+}
+
+document.querySelectorAll(".tab").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var id=btn.getAttribute("data-tab");
+    ["lb","stats","map"].forEach(function(t){document.getElementById("tab-"+t).style.display="none";});
+    document.getElementById("tab-"+id).style.display="block";
+    document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("on");});
+    btn.classList.add("on");
+    if(id==="stats")renderStats();
+    if(id==="map")renderMap();
+  });
+});
+
+function pickFeatured(){
+  var rest=PREMIUM.filter(function(p){return p.u!=="MexiSonora";}).sort(function(){return Math.random()-.5;}).slice(0,4);
+  featured=[PREMIUM[0]].concat(rest);
+  return featured;
+}
+
+function setPremGrid(elId,f){
+  var el=document.getElementById(elId);
+  el.innerHTML="";
+  f.forEach(function(u){
+    var div=document.createElement("div");
+    div.className="prem-card";
+    div.style.cursor="pointer";
+    div.title="Ver @"+u.u+" en X";
+    div.innerHTML='<div class="prem-avatar">'+u.e+'</div><div style="font-family:monospace;font-size:11px;color:#7df9ff;font-weight:600;margin-bottom:3px;text-decoration:underline">@'+u.u+'</div><div style="font-size:10px;color:#b06cff;background:rgba(176,108,255,.1);padding:2px 7px;border-radius:10px;display:inline-block">⭐ '+u.b+'</div><div style="font-size:9px;color:#444;margin-top:4px">Ver perfil →</div>';
+    div.addEventListener("click",function(){goX(u.u);});
+    el.appendChild(div);
+  });
+}
+
+function getShareText(won){
+  var m=MINERALS[mineral]||{i:"🪨",n:mineral};
+  var c=selCountry||{f:"🌍",n:"desconocido"};
+  var pu=featured.map(function(x){return"@"+x.u;}).join(" ");
+  if(won)return m.i+" ¡Encontré "+m.n+" en La Caja Misteriosa!\n"+c.f+" "+c.n+" · Intento "+tries+"/3 🎉\n\n⭐ Síguelos en X:\n"+pu+"\n\n#LaCajaMisteriosa #Minerales\nCreado por @MexiSonora";
+  return "😵 No encontré el mineral en La Caja Misteriosa...\nEra "+m.i+" "+m.n+" de "+c.f+" "+c.n+"\n\n⭐ Síguelos en X:\n"+pu+"\n\n#LaCajaMisteriosa\nCreado por @MexiSonora";
+}
+
+function copyShare(won){
+  var t=getShareText(won);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){showToast("✓ ¡Copiado!");}).catch(function(){fallbackCopy(t);});}
+  else{fallbackCopy(t);}
+}
+function fallbackCopy(t){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");showToast("✓ ¡Copiado!");}catch(e){showToast("Selecciona el texto y copia manualmente");}document.body.removeChild(ta);}
+function shareX(won){
+  var url="https://twitter.com/intent/tweet?text="+encodeURIComponent(getShareText(won));
+  var a=document.createElement("a");
+  a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function startGame(){
+  var u=document.getElementById("inp-user").value.trim();
+  if(!u.startsWith("@"))u="@"+u;
+  var mins=selCountry.m;
+  mineral=mins[Math.floor(Math.random()*mins.length)];
+  tries=0;locked=false;
+  document.getElementById("g-count").textContent=players.length;
+  document.getElementById("g-title").textContent="¡"+u+", a la caja!";
+  document.getElementById("g-sub").textContent="Busca el mineral de "+selCountry.f+" "+selCountry.n+". Tienes 3 oportunidades.";
+  document.getElementById("g-emoji").textContent="🎁";
+  document.getElementById("g-prog").style.width="100%";
+  renderTries();
+  document.getElementById("g-msg").innerHTML='<div class="hand">🖐️</div><div style="font-size:12px;color:#444;margin-top:4px">Toca la caja para meter la mano</div>';
+  showScreen("s-game");
+}
+
+function renderTries(){
+  var html="";
+  for(var i=0;i<3;i++){html+='<div class="try-dot'+(i<tries?" used":i===tries?" active":"")+'"></div>';}
+  document.getElementById("g-tries").innerHTML=html;
+  document.getElementById("g-prog").style.width=(((3-tries)/3)*100)+"%";
+}
+
+function reachIn(){
+  if(locked)return;
+  locked=true;tries++;
+  var box=document.getElementById("g-box");
+  box.classList.add("shake");
+  var em=["🪨","💎","⛏️","🔮","✨","🫙","🔩","⚙️","🌋","💫","🧲","🔬"];
+  document.getElementById("g-emoji").textContent=em[Math.floor(Math.random()*em.length)];
+  renderTries();
+  setTimeout(function(){
+    box.classList.remove("shake");
+    var winChance=tries===1?.38:tries===2?.58:1;
+    var won=Math.random()<winChance;
+    if(won){setTimeout(doWin,350);}
+    else if(tries>=3){setTimeout(doFail,350);}
+    else{
+      var msgs=["😰 ¡Casi! Algo rozó tus dedos...","😬 No era ese. ¡Un intento más!"];
+      document.getElementById("g-msg").innerHTML='<div style="font-size:13px;color:#ff4f1f;margin-bottom:6px">'+msgs[tries-1]+'</div><div style="font-size:12px;color:#444">Toca de nuevo · '+(3-tries)+' intento(s) restante(s)</div>';
+      locked=false;
+    }
+  },900);
+}
+
+function addPlayer(won){
+  var u=document.getElementById("inp-user").value.trim();
+  if(!u.startsWith("@"))u="@"+u;
+  players=players.filter(function(p){return p.u!==u;});
+  players.unshift({u:u,country:selCountry.c,mineral:mineral,won:won,t:tries,date:new Date().toLocaleDateString("es-MX"),ts:Date.now()});
+  if(players.length>200)players=players.slice(0,200);
+  save();
+}
+
+function doWin(){
+  var f=pickFeatured();
+  var m=MINERALS[mineral];
+  addPlayer(true);shareWon=true;
+  document.getElementById("w-icon").textContent=m.i;
+  document.getElementById("w-sym").textContent=m.s;
+  document.getElementById("w-name").textContent=m.n;
+  document.getElementById("w-desc").textContent=m.d;
+  document.getElementById("w-country").textContent=selCountry.f+" "+selCountry.n;
+  document.getElementById("w-try").textContent=tries;
+  setPremGrid("w-prem",f);
+  document.getElementById("w-share").textContent=getShareText(true);
+  showScreen("s-win");
+  launchConfetti(m.c||"#f5c842");
+}
+
+function doFail(){
+  var f=pickFeatured();
+  var m=MINERALS[mineral];
+  addPlayer(false);shareWon=false;
+  document.getElementById("f-icon").textContent=m.i;
+  document.getElementById("f-sym").textContent=m.s;
+  document.getElementById("f-name").textContent=m.n;
+  document.getElementById("f-desc").textContent=m.d;
+  setPremGrid("f-prem",f);
+  document.getElementById("f-share").textContent=getShareText(false);
+  showScreen("s-fail");
+}
+
+function launchConfetti(accent){
+  var wrap=document.getElementById("confetti");wrap.innerHTML="";
+  var cols=["#f5c842","#b06cff","#7df9ff","#ff4f1f",accent,"#00ff88"];
+  for(var i=0;i<50;i++){
+    var p=document.createElement("div");p.className="conf";
+    var sz=5+Math.random()*6,dur=2+Math.random()*2,delay=Math.random()*.6;
+    p.style.cssText="left:"+Math.random()*100+"%;width:"+sz+"px;height:"+sz+"px;background:"+cols[Math.floor(Math.random()*cols.length)]+";border-radius:"+(Math.random()>.5?"50%":"2px")+";animation-duration:"+dur+"s;animation-delay:"+delay+"s";
+    wrap.appendChild(p);
+  }
+  setTimeout(function(){wrap.innerHTML="";},4500);
+}
+
+function playAgain(){
+  selCountry=null;mineral=null;tries=0;locked=false;featured=[];
+  document.getElementById("inp-user").value="";
+  document.getElementById("inp-search").value="";
+  document.getElementById("sel-badge").style.display="none";
+  document.getElementById("btn-start").disabled=true;
+  document.getElementById("btn-start").style.opacity="0.35";
+  players=load();
+  showScreen("s-reg");
+  renderCountries("");  // rebuilds with fresh listeners
+  renderLB();
+}
+
+document.getElementById("btn-start").addEventListener("click",startGame);
+document.getElementById("g-box").addEventListener("click",reachIn);
+document.getElementById("btn-copy-win").addEventListener("click",function(){copyShare(true);});
+document.getElementById("btn-share-win").addEventListener("click",function(){shareX(true);});
+document.getElementById("btn-again-win").addEventListener("click",playAgain);
+document.getElementById("btn-copy-fail").addEventListener("click",function(){copyShare(false);});
+document.getElementById("btn-share-fail").addEventListener("click",function(){shareX(false);});
+document.getElementById("btn-again-fail").addEventListener("click",playAgain);
+
+// INIT
+players=load();
+attachCountryClicks();
+renderLB();
+document.getElementById("online-count").textContent=(players.length+1)+" jugadores";
+
+}; // fin window.onload
+</script>
+</body>
+</html>
